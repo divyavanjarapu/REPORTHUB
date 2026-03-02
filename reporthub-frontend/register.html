@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Create Account - ReportHub</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: linear-gradient(180deg, #f4f7fb 0%, #eef4ff 100%);
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .form-container {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 420px;
+      padding: 32px;
+    }
+    h2 {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: #444;
+      margin-top: 12px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d0d5dd;
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+    .btn-primary {
+      background: #0066cc;
+      color: white;
+      font-weight: 600;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      margin-top: 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn-primary:hover {
+      background: #0052a3;
+    }
+    .small {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .small a {
+      color: #0066cc;
+      text-decoration: none;
+    }
+    .small a:hover {
+      text-decoration: underline;
+    }
+    #message {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Create Account</h2>
+    <form id="registerForm" novalidate>
+      <label for="name">Full Name</label>
+      <input type="text" id="name" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" required>
+
+      <label for="role">Register As</label>
+      <select id="role">
+        <option value="User">User</option>
+        <option value="Admin">Admin</option>
+      </select>
+
+      <div id="idNumberSection" style="display:none;">
+        <label for="idNumber">Enter ID Number (for Admin only)</label>
+        <input type="text" id="idNumber" placeholder="Enter your Admin ID number">
+      </div>
+
+      <button type="submit" class="btn-primary">Register</button>
+    </form>
+
+    <div id="message"></div>
+
+    <p class="small">Already have an account? <a href="login.html">Login here</a></p>
+  </div>
+
+  <script>
+    const API_BASE_URL = "http://localhost:5000/api/auth";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("registerForm");
+      const roleSelect = document.getElementById("role");
+      const idNumberSection = document.getElementById("idNumberSection");
+      const message = document.getElementById("message");
+
+      roleSelect.addEventListener("change", () => {
+        idNumberSection.style.display = roleSelect.value === "Admin" ? "block" : "none";
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        message.textContent = "";
+        const btn = form.querySelector("button");
+        btn.disabled = true;
+
+        try {
+          const name = document.getElementById("name").value.trim();
+          const email = document.getElementById("email").value.trim().toLowerCase();
+          const password = document.getElementById("password").value.trim();
+          const role = document.getElementById("role").value;
+          const idNumber = document.getElementById("idNumber").value.trim();
+
+          if (!name || !email || !password) {
+            message.textContent = "All fields are required!";
+            message.style.color = "red";
+            return;
+          }
+
+          if (role === "Admin" && !idNumber) {
+            message.textContent = "Admin ID Number is required!";
+            message.style.color = "red";
+            return;
+          }
+
+          const res = await fetch(`${API_BASE_URL}/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, password, role, idNumber }),
+          });
+
+          const data = await res.json();
+          if (res.ok) {
+            message.textContent = "✅ Registration successful! Redirecting...";
+            message.style.color = "green";
+            setTimeout(() => (window.location.href = "login.html"), 1500);
+          } else {
+            message.textContent = data.error || "Registration failed!";
+            message.style.color = "red";
+          }
+        } catch (err) {
+          console.error(err);
+          message.textContent = "Server error during registration!";
+          message.style.color = "red";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

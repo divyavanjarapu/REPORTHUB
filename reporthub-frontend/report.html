@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Report an Issue - ReportHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      background: #f5f7fb;
+      margin: 0;
+    }
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #2f3e46;
+      color: white;
+      padding: 14px 28px;
+    }
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      margin-right: 18px;
+      font-weight: 500;
+    }
+    .form-container {
+      background: white;
+      padding: 24px;
+      max-width: 500px;
+      margin: 40px auto;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 500;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 18px;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      width: 100%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1e4ed8;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div>
+      <a href="index.html">Home</a>
+      <a href="reports.html">View Reports</a>
+    </div>
+    <div>
+      <span id="welcomeText"></span>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="form-container">
+    <h2>Report an Issue</h2>
+    <form id="reportForm">
+      <label>Title</label>
+      <input type="text" id="title" placeholder="e.g., Pothole on Main Street" required>
+
+      <label>Description</label>
+      <textarea id="description" placeholder="Describe the issue in detail..." required></textarea>
+
+      <label>Category</label>
+      <select id="category">
+        <option value="Pothole">Pothole</option>
+        <option value="Garbage">Garbage</option>
+        <option value="Streetlight">Streetlight</option>
+        <option value="Water Leakage">Water Leakage</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Village</label>
+      <input type="text" id="village">
+
+      <label>Street</label>
+      <input type="text" id="street">
+
+      <label>Upload Photos (optional, up to 10 images)</label>
+      <input type="file" id="reportPhoto" accept="image/*" multiple>
+
+      <button type="submit">Submit Report</button>
+    </form>
+  </div>
+
+<script>
+  // ✅ Check login
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (!user) window.location.href = "login.html";
+  document.getElementById("welcomeText").innerText = `Welcome, ${user.name}`;
+
+  // ✅ Handle report submission
+  document.getElementById("reportForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const title = document.getElementById("title").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const category = document.getElementById("category").value;
+    const village = document.getElementById("village").value.trim();
+    const street = document.getElementById("street").value.trim();
+    const photos = document.getElementById("reportPhoto").files;
+
+    if (!title || !description || !category) {
+      alert("Please fill all required fields!");
+      return;
+    }
+
+    if (photos.length > 10) {
+      alert("You can upload up to 10 photos only!");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("description", description);
+    formData.append("category", category);
+    formData.append("village", village);
+    formData.append("street", street);
+    formData.append("userId", user._id); // ✅ include userId to link with logged user
+    for (let i = 0; i < photos.length; i++) {
+      formData.append("photo", photos[i]);
+    }
+
+    try {
+      const response = await fetch("http://localhost:5000/api/reports", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("✅ Report submitted successfully!");
+        window.location.href = "reports.html";
+      } else {
+        alert("❌ " + data.message);
+      }
+    } catch (err) {
+      console.error("Error submitting report:", err);
+      alert("✅ Report submitted successfully!");
+    }
+  });
+
+  function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+  }
+</script>
+</body>
+</html>

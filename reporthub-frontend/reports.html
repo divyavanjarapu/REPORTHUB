@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reported Issues - ReportHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; font-family: "Inter", system-ui, sans-serif; }
+
+    body { margin: 0; background-color: #f5f7fb; color: #222; }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #2f3e46;
+      color: #fff;
+      padding: 14px 32px;
+    }
+
+    .navbar a {
+      color: #fff;
+      text-decoration: none;
+      margin-right: 18px;
+    }
+
+    .logout-btn {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .page-header {
+      margin: 24px auto;
+      max-width: 900px;
+      background: linear-gradient(90deg, #4f46e5, #2563eb);
+      color: white;
+      border-radius: 12px;
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .reports-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+      margin: 20px;
+    }
+
+    .report-card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    select.status-dropdown {
+      width: 100%;
+      padding: 6px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="left">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report Issue</a>
+    </div>
+    <div class="right">
+      <span id="welcomeUser"></span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <h1>Reported Issues</h1>
+  </header>
+
+  <div id="reports-list" class="reports-grid">
+    <p>Loading reports...</p>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user) window.location.href = "login.html";
+
+    document.getElementById("welcomeUser").innerText = `Welcome, ${user.name} (${user.role})`;
+
+    async function fetchReports() {
+      try {
+        const res = await fetch("http://localhost:5000/api/reports");
+        const reports = await res.json();
+        const container = document.getElementById("reports-list");
+        container.innerHTML = "";
+
+        if (!reports || reports.length === 0) {
+          container.innerHTML = `<p>No reports found.</p>`;
+          return;
+        }
+
+        reports.forEach((r) => {
+          const card = document.createElement("div");
+          card.className = "report-card";
+          card.innerHTML = `
+            <h3>${r.title}</h3>
+            <p><strong>Category:</strong> ${r.category}</p>
+            <p>${r.description}</p>
+            <p><strong>Status:</strong> ${r.status}</p>
+            <p><strong>Village:</strong> ${r.village || "-"}</p>
+            <p><strong>Street:</strong> ${r.street || "-"}</p>
+            <p><strong>Reported By:</strong> ${r.userId?.name || "Anonymous"}</p>
+            ${r.photo && r.photo.length > 0 ? r.photo.map(p => `<img src="http://localhost:5000/uploads/${p}" style="width:100%;border-radius:8px;margin-top:6px;">`).join('') : ""}
+          `;
+
+          if (user.role === "Admin") {
+            const select = document.createElement("select");
+            select.className = "status-dropdown";
+            ["Pending", "Ongoing", "Solved"].forEach((status) => {
+              const option = document.createElement("option");
+              option.value = status;
+              option.textContent = status;
+              if (status === r.status) option.selected = true;
+              select.appendChild(option);
+            });
+
+            select.addEventListener("change", async () => {
+              await fetch(`http://localhost:5000/api/reports/${r._id}/status`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: select.value }),
+              });
+              alert("✅ Status updated to " + select.value);
+              fetchReports();
+            });
+
+            card.appendChild(select);
+          }
+
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error("Error fetching reports:", err);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    }
+
+    fetchReports();
+  </script>
+</body>
+</html>

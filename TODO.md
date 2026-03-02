@@ -1,0 +1,7 @@
+- Fix localStorage key inconsistency in script.js (change "loggedInUser" to "user") ✅
+- Ensure uploads directory exists in server.js (add fs.mkdirSync) ✅
+- Add file size and count limits to multer in server.js ✅
+- Change multer to handle multiple files (upload.array) ✅
+- Update Report model to store photo as array ✅
+- Update server.js route to save photo as array ✅
+- Update reports.html to display multiple images if photo is array ✅

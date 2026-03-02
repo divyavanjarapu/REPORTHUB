@@ -1,0 +1,235 @@
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  margin: 0;
+  background: #f8fafc;
+  color: #333;
+}
+
+/* Navbar */
+.navbar {
+  background: #2563eb;
+  color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.navbar .logo {
+  font-weight: bold;
+  font-size: 20px;
+}
+.navbar nav a {
+  margin-left: 15px;
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+}
+.navbar nav a:hover {
+  text-decoration: underline;
+}
+
+/* Buttons */
+.btn-primary {
+  background: #2563eb;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+/* Form Container */
+.form-container {
+  max-width: 450px;
+  margin: 50px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.form-container input,
+.form-container textarea,
+.form-container select {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+/* Reports */
+.reports-list, .dashboard {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+}
+.report-card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.report-card select {
+  margin-top: 10px;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+/* Status colors */
+.status.pending { color: orange; font-weight: bold; }
+.status.in\ progress { color: blue; font-weight: bold; }
+.status.resolved { color: green; font-weight: bold; }
+
+/* Hero Section */
+.hero {
+  display: flex;
+  align-items: center;
+  padding: 40px;
+  background: #e0f2fe;
+}
+.hero-text {
+  flex: 1;
+}
+.hero-img img {
+  width: 500px;
+  border-radius: 10px;
+}
+/* Background for reports page */
+.reports-body {
+  background: linear-gradient(135deg, #fdfbfb, #ebedee);
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Navbar */
+.navbar {
+  background: #34495e;
+  color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+#nav-links a {
+  margin-right: 20px;
+  height:50px;
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+  transition: color 0.3s ease;
+}
+
+#nav-links a:hover {
+  color: #ffd700;
+}
+
+#user-info {
+  margin-left: 20px;
+  font-style: italic;
+  color: #f0f0f0;
+}
+
+.btn-logout {
+  margin-left: 25px;
+  padding: 6px 12px;
+  background: #e74c3c;
+  border: none;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.btn-logout:hover {
+  background: #c0392b;
+}
+
+/* Page header */
+.page-header {
+  text-align: center;
+  padding: 40px 20px;
+  background: linear-gradient(120deg, #6a11cb, #2575fc);
+  color: white;
+  border-radius: 10px;
+  margin: 20px auto;
+  width: 90%;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Filter bar */
+.filter-bar {
+  margin: 20px 0;
+  text-align: right;
+}
+
+.filter-bar label {
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.filter-bar select {
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+/* Reports grid */
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+/* Report card */
+.report-card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.report-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+}
+
+.report-card h3 {
+  margin-top: 0;
+  color: #2c3e50;
+}
+
+.report-card p {
+  margin: 6px 0;
+  color: #555;
+}
+
+/* Status colors */
+.status.pending {
+  color: #ff9800;
+  font-weight: bold;
+}
+.status.in\ progress {
+  color: #2196f3;
+  font-weight: bold;
+}
+.status.resolved {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+/* Admin dropdown */
+.report-card select {
+  margin-top: 10px;
+  padding: 5px;
+  border-radius: 5px;
+}
+
